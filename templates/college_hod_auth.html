@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}College & HOD | Auth{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+    <div class="p-6 border-b border-gray-200">
+      <h1 class="text-2xl font-bold text-gray-800">College & HOD Authentication</h1>
+      <p class="text-gray-500 mt-1">Toggle between roles and login or signup.</p>
+    </div>
+
+    <div class="p-6">
+      <div class="flex space-x-2 mb-6">
+        <button id="tabCollege" class="role-tab px-4 py-2 rounded-lg font-medium bg-blue-600 text-white">College</button>
+        <button id="tabHod" class="role-tab px-4 py-2 rounded-lg font-medium bg-gray-100 text-gray-700">HOD</button>
+      </div>
+
+      <div class="flex space-x-2 mb-4">
+        <button id="toggleLogin" class="mode-toggle px-3 py-1 rounded-md bg-indigo-600 text-white text-sm">Login</button>
+        <button id="toggleSignup" class="mode-toggle px-3 py-1 rounded-md bg-gray-100 text-gray-700 text-sm">Signup</button>
+      </div>
+
+      <!-- College Forms -->
+      <div id="collegeForms">
+        <!-- College Login -->
+        <form id="collegeLogin" action="{{ url_for('college_login') }}" method="POST" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Email</label>
+            <input type="email" name="email" required class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Password</label>
+            <input type="password" name="password" required class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" />
+          </div>
+          <div class="flex items-center justify-between">
+            <a href="{{ url_for('forgot_password', user_type='college') }}" class="text-sm text-blue-600 hover:underline">Forgot password?</a>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">Login</button>
+          </div>
+        </form>
+
+        <!-- College Signup -->
+        <form id="collegeSignup" action="{{ url_for('college_signup') }}" method="POST" class="space-y-4 hidden">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">College Name</label>
+            <input type="text" name="name" required class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Email</label>
+            <input type="email" name="email" required class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Password</label>
+            <input type="password" name="password" required class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" />
+          </div>
+          <div class="flex items-center justify-end">
+            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">Create College</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- HOD Login -->
+      <div id="hodForms" class="hidden">
+        <div class="mb-3 text-sm text-gray-600">HOD accounts are created by the College. Use the code you received.</div>
+        <form action="{{ url_for('hod_login') }}" method="POST" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">College Code</label>
+            <input type="text" name="college_code" required class="mt-1 w-full border-gray-300 rounded-lg shadow-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Email</label>
+            <input type="email" name="email" required class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Password</label>
+            <input type="password" name="password" required class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" />
+          </div>
+          <div class="flex items-center justify-between">
+            <a href="{{ url_for('forgot_password', user_type='hod') }}" class="text-sm text-blue-600 hover:underline">Forgot password?</a>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">Login</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="text-center mt-4 text-sm text-gray-600">
+    Prefer separate pages? <a class="text-blue-600 hover:underline" href="{{ url_for('college_login') }}">College</a> · <a class="text-blue-600 hover:underline" href="{{ url_for('hod_login') }}">HOD</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const tabCollege = document.getElementById('tabCollege');
+  const tabHod = document.getElementById('tabHod');
+  const collegeForms = document.getElementById('collegeForms');
+  const hodForms = document.getElementById('hodForms');
+  const toggleLogin = document.getElementById('toggleLogin');
+  const toggleSignup = document.getElementById('toggleSignup');
+  const collegeLogin = document.getElementById('collegeLogin');
+  const collegeSignup = document.getElementById('collegeSignup');
+
+  function setRole(role) {
+    if (role === 'college') {
+      tabCollege.classList.add('bg-blue-600','text-white');
+      tabCollege.classList.remove('bg-gray-100','text-gray-700');
+      tabHod.classList.add('bg-gray-100','text-gray-700');
+      tabHod.classList.remove('bg-blue-600','text-white');
+      collegeForms.classList.remove('hidden');
+      hodForms.classList.add('hidden');
+      toggleLogin.click();
+    } else {
+      tabHod.classList.add('bg-blue-600','text-white');
+      tabHod.classList.remove('bg-gray-100','text-gray-700');
+      tabCollege.classList.add('bg-gray-100','text-gray-700');
+      tabCollege.classList.remove('bg-blue-600','text-white');
+      hodForms.classList.remove('hidden');
+      collegeForms.classList.add('hidden');
+      toggleLogin.classList.add('bg-indigo-600','text-white');
+      toggleSignup.classList.remove('bg-indigo-600','text-white');
+      collegeLogin.classList.remove('hidden');
+      collegeSignup.classList.add('hidden');
+    }
+  }
+
+  function setMode(mode) {
+    if (mode === 'login') {
+      toggleLogin.classList.add('bg-indigo-600','text-white');
+      toggleSignup.classList.remove('bg-indigo-600','text-white');
+      collegeLogin.classList.remove('hidden');
+      collegeSignup.classList.add('hidden');
+    } else {
+      toggleSignup.classList.add('bg-indigo-600','text-white');
+      toggleLogin.classList.remove('bg-indigo-600','text-white');
+      collegeSignup.classList.remove('hidden');
+      collegeLogin.classList.add('hidden');
+    }
+  }
+
+  tabCollege.addEventListener('click', () => setRole('college'));
+  tabHod.addEventListener('click', () => setRole('hod'));
+  toggleLogin.addEventListener('click', () => setMode('login'));
+  toggleSignup.addEventListener('click', () => setMode('signup'));
+</script>
+{% endblock %}
+
+
+
+
